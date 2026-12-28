@@ -8,29 +8,29 @@
 <style>
 :root{color-scheme:dark;--panel:#1c2030;--panel2:#252b3e;--text:#f4f5fa;--muted:#aeb5c8;--good:#69d49b;--bad:#ff7777;--line:#394158}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#171b2a,#101119 65%);color:var(--text);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;min-height:100vh}
-main{width:min(100%,560px);margin:auto;padding:16px 14px calc(28px + env(safe-area-inset-bottom))}
-header{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 16px}.brand{font-weight:800;letter-spacing:.04em}.pill{font-size:12px;padding:5px 9px;border:1px solid #46617a;border-radius:999px;color:#8bd5ff}
-.card{background:rgba(28,32,48,.96);border:1px solid var(--line);border-radius:18px;padding:15px;margin:12px 0;box-shadow:0 8px 28px #0003}
-h1{font-size:21px;margin:0 0 5px}h2{font-size:15px;margin:0 0 12px}.sub{color:var(--muted);font-size:12px;line-height:1.6}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{background:var(--panel2);border-radius:13px;padding:11px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font-size:25px;margin-top:3px;font-variant-numeric:tabular-nums}
+main{width:min(100%,560px);margin:auto;padding:8px 10px calc(18px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 8px}.brand{font-weight:800;letter-spacing:.04em}.pill{font-size:12px;padding:5px 9px;border:1px solid #46617a;border-radius:999px;color:#8bd5ff}
+.card{background:rgba(28,32,48,.96);border:1px solid var(--line);border-radius:15px;padding:10px;margin:7px 0;box-shadow:0 5px 18px #0003}
+h1{font-size:18px;margin:0 0 3px}h2{font-size:14px;margin:0 0 7px}.sub{color:var(--muted);font-size:12px;line-height:1.6}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:7px}.stat{background:var(--panel2);border-radius:11px;padding:7px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font-size:21px;margin-top:2px;font-variant-numeric:tabular-nums}
 .timer-track{height:8px;background:#343a50;border-radius:99px;overflow:hidden;margin-top:10px}.timer-fill{height:100%;width:100%;background:var(--good);transition:width .08s linear}
-.party{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.member{background:#252b3e;border:1px solid #3c4660;border-radius:12px;padding:10px;min-height:88px}.member.me{border-color:#70b9e6;box-shadow:inset 0 0 0 1px #70b9e644}
-.member-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-weight:750;font-size:13px}.you{font-size:10px;color:#9bdcff;border:1px solid #527c98;border-radius:99px;padding:2px 6px}
-.debuff{font-size:12px;line-height:1.55}.burn{color:#ffb16c}.spread{color:#d8a8ff}.stack{color:#c3b4ff}.none{color:#aeb5c8}
+.party{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.member{background:#252b3e;border:1px solid #3c4660;border-radius:10px;padding:7px;min-height:68px}.member.me{border-color:#70b9e6;box-shadow:inset 0 0 0 1px #70b9e644}
+.member-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;font-weight:750;font-size:12px}.you{font-size:10px;color:#9bdcff;border:1px solid #527c98;border-radius:99px;padding:2px 6px}
+.debuff{font-size:11px;line-height:1.35}.burn{color:#ffb16c}.spread{color:#d8a8ff}.stack{color:#c3b4ff}.none{color:#aeb5c8}
 .answers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.choice{min-height:88px;border:1px solid #53617e;border-radius:14px;background:#252d42;color:var(--text);font-size:14px;font-weight:750;cursor:pointer;touch-action:manipulation}.choice:active{transform:scale(.98)}.choice:disabled{opacity:.78}.choice .num{display:block;font-size:29px;margin-bottom:2px}.choice .pos{font-size:11px;color:var(--muted)}
 button.primary,.secondary{border:0;border-radius:13px;padding:13px 16px;font-weight:750;font-size:14px;cursor:pointer;width:100%;background:#4b9bd0;color:#081522}.secondary{background:#343d55;color:var(--text);border:1px solid #596783}
 .feedback{padding:12px;border-radius:12px;line-height:1.6;font-size:14px}.feedback.good{background:#163b2d;border:1px solid #2d805a}.feedback.bad{background:#46252b;border:1px solid #96505a}
 label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}select{width:100%;padding:11px;border-radius:10px;border:1px solid #4a5570;background:#151a28;color:var(--text);font-size:15px}
 .row{display:flex;gap:9px}.row>*{flex:1}.hidden{display:none!important}.score{font-variant-numeric:tabular-nums}
 .note{background:#171c2a;border-left:3px solid #6387a9;border-radius:7px;padding:9px 10px}
-.arena-wrap{background:#141a29;border:1px solid #39465f;border-radius:14px;padding:8px;margin-top:10px}
-.arena-title{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px;color:#cbd5e8;margin:2px 3px 8px}
-.arena-svg{display:block;width:100%;height:auto;max-height:340px;touch-action:manipulation}.answer-target{cursor:pointer;outline:none;touch-action:manipulation}.answer-target circle{transition:stroke .12s,fill .12s}.answer-target:focus circle{stroke:#ffe66d;stroke-width:6}.answer-target.correct circle{stroke:var(--good);stroke-width:7}.answer-target.incorrect circle{stroke:var(--bad);stroke-width:7}.answer-target text{pointer-events:none;user-select:none}
-.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#b8c2d8;margin:8px 3px 2px}
+.arena-wrap{background:#141a29;border:1px solid #39465f;border-radius:11px;padding:5px;margin-top:5px}
+.arena-title{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11px;color:#cbd5e8;margin:1px 2px 4px}
+.arena-svg{display:block;width:100%;height:auto;max-height:300px;touch-action:manipulation}.answer-target{cursor:pointer;outline:none;touch-action:manipulation}.answer-target circle{transition:stroke .12s,fill .12s}.answer-target:focus circle{stroke:#ffe66d;stroke-width:6}.answer-target.correct circle{stroke:var(--good);stroke-width:7}.answer-target.incorrect circle{stroke:var(--bad);stroke-width:7}.answer-target text{pointer-events:none;user-select:none}
+.legend{display:none}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
 footer{text-align:center;color:#7f899f;font-size:11px;padding:12px}
-@media(max-width:360px){.member{padding:8px}.debuff{font-size:11px}.choice{min-height:78px}}
+@media(max-width:360px){.member{padding:6px}.debuff{font-size:10px}.choice{min-height:72px}}
 </style>
 </head>
 <body>
@@ -38,25 +38,25 @@ footer{text-align:center;color:#7f899f;font-size:11px;padding:12px}
 <header><div class="brand">🔥 火精の呪い TRAINING</div><span class="pill">30 SEC / 3 CHOICES</span></header>
 <section class="card">
 <h1>火精の呪い・判断練習</h1>
-<div class="sub" id="summary">自分：タンク ／ 優先度：ヒーラー → タンク → 近接 → 遠隔</div>
-<div class="stats" style="margin-top:12px">
+<div class="sub hidden" id="summary"></div>
+<div class="stats" style="margin-top:6px">
  <div class="stat"><small>残り時間</small><strong id="time">30.0秒</strong><div class="timer-track"><div id="bar" class="timer-fill"></div></div></div>
  <div class="stat"><small>正解数 / 出題数</small><strong><span id="correct">0</span> / <span id="total">0</span></strong><small id="rate">正解率 --%</small></div>
 </div>
 </section>
 <section class="card">
 <h2>PT全員のランダムデバフ</h2>
-<div class="row sub" style="margin-bottom:9px"><span id="questionNo">問題 1</span><span id="pattern" style="text-align:right"></span></div>
+<div class="row sub" style="margin-bottom:5px"><span id="questionNo">問題 1</span><span id="pattern" style="text-align:right"></span></div>
 <div class="party" id="party"></div>
-<p class="sub" style="margin:10px 0 0">🔥焼尽 ／ ◉散開 ／ 👥頭割り ／ なし＝無職</p>
+
 </section>
 <section class="card">
-<h2>宝石の配置と安置候補</h2>
-<p class="sub">イディルシャイア式の判定表に沿って、青宝石の最終位置①〜④をランダムに決定します。青②のときだけ赤宝石の位置で分岐します。赤・青の十字範囲と、①〜③の安置マーカーを同じ格子上に大きく表示します。</p>
+<h2>安置候補</h2>
+
 <div class="arena-wrap">
  <div class="arena-title"><strong>火精の呪い・フィールド図</strong><span id="gemPatternLabel">配置パターン</span></div>
  <div id="arena">
-<svg class="arena-svg" viewBox="0 0 340 340" role="img" aria-label="表示例：赤宝石の炎十字範囲と青宝石の氷十字範囲">
+<svg class="arena-svg" viewBox="0 0 340 340" role="img" aria-label="火精の呪いフィールド図">
  <rect x="12" y="12" width="316" height="316" rx="8" fill="#202a3e" stroke="#71809a" stroke-width="2"/>
  <g stroke="#53627c" stroke-width="1"><path d="M91 12V328 M12 91H328"/><path d="M170 12V328 M12 170H328"/><path d="M249 12V328 M12 249H328"/></g>
  <!-- Example red gems and their high-contrast plus-shaped fire AoE -->
@@ -70,16 +70,16 @@ footer{text-align:center;color:#7f899f;font-size:11px;padding:12px}
  <circle cx="170" cy="249" r="18" fill="#087eb8" stroke="#d5f7ff" stroke-width="3"/><path d="M170 236l10 10-4 15h-12l-4-15Z" fill="#9be7ff" stroke="white"/>
  <g font-size="12" font-weight="900" text-anchor="middle"><text x="170" y="282" fill="#d5f7ff">青</text></g>
  <rect x="25" y="296" width="290" height="23" rx="5" fill="#111827" opacity=".95"/>
- <text x="170" y="312" text-anchor="middle" font-size="11" font-weight="900" fill="white">赤い十字＝炎範囲 ／ 青い十字＝氷範囲（表示例）</text>
+ 
 </svg>
 </div>
- <div class="legend"><span><i class="dot" style="background:#56c9ff"></i>青：氷の十字範囲</span><span><i class="dot" style="background:#ff646e"></i>赤：炎の十字範囲</span><span>緑：氷が来ない候補</span></div>
+
 </div>
-<p class="sub" style="margin:9px 0 0">※青宝石の最終位置①〜④を追跡済みとして、以降の安置判断を練習します。赤宝石の範囲は2本の十字、青宝石の範囲も十字で表示します。</p>
+
 </section>
 <section class="card">
-<h2>画像内の番号をタップして回答</h2>
-<p class="sub">フィールド図の①・②・③の丸数字を直接タップしてください。選択すると正解判定します。</p>
+<h2>①〜③をタップして回答</h2>
+
 <div id="feedback" class="hidden" style="margin-top:12px"></div>
 <div class="row" style="margin-top:12px"><button id="next" class="primary" disabled>次の問題</button><button id="reset" class="secondary">成績リセット</button></div>
 </section>
@@ -107,10 +107,7 @@ footer{text-align:center;color:#7f899f;font-size:11px;padding:12px}
 </div>
 <p class="sub">設定と成績はこの端末のブラウザに保存されます。</p>
 </section>
-<section class="card">
-<h2>判定ルール</h2>
-<div class="note sub">焼尽2人：焼尽持ち2人は散開。2人の間でロール優先度を比較し、上位が優先度1・下位が優先度3。焼尽なし（頭割り／無職）は優先度2。<br><br>焼尽3人：焼尽＋散開が①、焼尽なし＋散開が②、焼尽＋頭割り／無職が③。<br><br>青宝石の最終位置で安置3か所を特定します。青の十字範囲が届く2か所は焼尽持ち、氷が届かない1か所は焼尽なしの人が使います。</div>
-</section>
+
 <footer>個人練習用 · 火精の呪い v0.7</footer>
 </main>
 <script>
@@ -118,7 +115,7 @@ const $=id=>document.getElementById(id), roles=['タンク','ヒーラー','近�
 const short={'タンク':'T','ヒーラー':'H','近接DPS':'D1','遠隔DPS':'D2'};
 let current=null,answered=false,timer=null,correct=0,total=0,question=0,startAt=0,limit=30,shared=false;
 function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
-function settings(){let role=$('role').value,limit=Number($('limit').value),order=$('priority').value==='自由'?[$('p1').value,$('p2').value,$('p3').value,$('p4').value]:$('priority').value.split(',');localStorage.setItem('fireTrainingSettings',JSON.stringify({role,limit,order}));$('summary').textContent='自分：'+role+' ／ 焼尽2人の優先度：'+order.map(r=>short[r]).join(' → ');return{role,limit,order}}
+function settings(){let role=$('role').value,limit=Number($('limit').value),order=$('priority').value==='自由'?[$('p1').value,$('p2').value,$('p3').value,$('p4').value]:$('priority').value.split(',');localStorage.setItem('fireTrainingSettings',JSON.stringify({role,limit,order}));$('summary').textContent='';return{role,limit,order}}
 function buildCustom(){for(let i=1;i<=4;i++)$('p'+i).innerHTML=roles.map(r=>`<option value="${r}">${short[r]}・${r}</option>`).join('')}
 function loadSettings(){try{let s=JSON.parse(localStorage.getItem('fireTrainingSettings'));if(s){$('role').value=s.role;$('limit').value=(s.limit===7?30:s.limit);let v=s.order.join(','),opts=['ヒーラー,タンク,近接DPS,遠隔DPS','タンク,ヒーラー,近接DPS,遠隔DPS','タンク,近接DPS,ヒーラー,遠隔DPS'];$('priority').value=opts.includes(v)?v:'自由';if($('priority').value==='自由')s.order.forEach((r,i)=>$('p'+(i+1)).value=r)}}catch(e){}}
 function scenarioNew(){
@@ -223,7 +220,7 @@ function renderArena(sc){
    const x=cx(p[0]),y=cy(p[1]),num=i+1;
    svg+=`<g class="answer-target" data-choice="${num}" role="button" tabindex="0" aria-label="安置候補 ${num} を選択"><circle cx="${x}" cy="${y}" r="34" fill="#101827" fill-opacity=".98" stroke="#ffffff" stroke-width="4"/><text x="${x}" y="${y+11}" text-anchor="middle" font-size="34" font-family="Arial, sans-serif" font-weight="900" fill="#ffffff">${num}</text></g>`;
  });
- svg+=`<text x="${size/2}" y="${size-4}" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" stroke="#171323" stroke-width="2" paint-order="stroke">赤＝炎の十字範囲 ／ 青＝氷の十字範囲 ／ 丸数字＝安置</text></svg>`;
+ svg+=`</svg>`;
  $('arena').innerHTML=svg;
  document.querySelectorAll('.answer-target').forEach(target=>{
    target.addEventListener('click',()=>answer(target.dataset.choice));

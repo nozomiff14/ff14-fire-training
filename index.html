@@ -25,7 +25,7 @@ label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}select{w
 .note{background:#171c2a;border-left:3px solid #6387a9;border-radius:7px;padding:9px 10px}
 .arena-wrap{background:#141a29;border:1px solid #39465f;border-radius:14px;padding:8px;margin-top:10px}
 .arena-title{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px;color:#cbd5e8;margin:2px 3px 8px}
-.arena-svg{display:block;width:100%;height:auto;max-height:340px}
+.arena-svg{display:block;width:100%;height:auto;max-height:340px;touch-action:manipulation}.answer-target{cursor:pointer;outline:none;touch-action:manipulation}.answer-target circle{transition:stroke .12s,fill .12s}.answer-target:focus circle{stroke:#ffe66d;stroke-width:6}.answer-target.correct circle{stroke:var(--good);stroke-width:7}.answer-target.incorrect circle{stroke:var(--bad);stroke-width:7}.answer-target text{pointer-events:none;user-select:none}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#b8c2d8;margin:8px 3px 2px}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
@@ -78,13 +78,8 @@ footer{text-align:center;color:#7f899f;font-size:11px;padding:12px}
 <p class="sub" style="margin:9px 0 0">※青宝石の最終位置①〜④を追跡済みとして、以降の安置判断を練習します。赤宝石の範囲は2本の十字、青宝石の範囲も十字で表示します。</p>
 </section>
 <section class="card">
-<h2>自分の安置を選択</h2>
-<p class="sub">図に表示された安置優先度①〜③のうち、自分のデバフとロール優先度に合う番号を選んでください。</p>
-<div class="answers">
- <button class="choice" data-choice="1"><span class="num">①</span><span class="pos">優先度1</span></button>
- <button class="choice" data-choice="2"><span class="num">②</span><span class="pos">優先度2</span></button>
- <button class="choice" data-choice="3"><span class="num">③</span><span class="pos">優先度3</span></button>
-</div>
+<h2>画像内の番号をタップして回答</h2>
+<p class="sub">フィールド図の①・②・③の丸数字を直接タップしてください。選択すると正解判定します。</p>
 <div id="feedback" class="hidden" style="margin-top:12px"></div>
 <div class="row" style="margin-top:12px"><button id="next" class="primary" disabled>次の問題</button><button id="reset" class="secondary">成績リセット</button></div>
 </section>
@@ -116,7 +111,7 @@ footer{text-align:center;color:#7f899f;font-size:11px;padding:12px}
 <h2>判定ルール</h2>
 <div class="note sub">焼尽2人：焼尽持ち2人は散開。2人の間でロール優先度を比較し、上位が優先度1・下位が優先度3。焼尽なし（頭割り／無職）は優先度2。<br><br>焼尽3人：焼尽＋散開が①、焼尽なし＋散開が②、焼尽＋頭割り／無職が③。<br><br>青宝石の最終位置で安置3か所を特定します。青の十字範囲が届く2か所は焼尽持ち、氷が届かない1か所は焼尽なしの人が使います。</div>
 </section>
-<footer>個人練習用 · 火精の呪い v0.6</footer>
+<footer>個人練習用 · 火精の呪い v0.7</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id), roles=['タンク','ヒーラー','近接DPS','遠隔DPS'];
@@ -145,8 +140,9 @@ function arenaGeometry(sc){
  else if(sc.bluePos===2 && sc.redPattern==='upper'){safe=[[blue[0]+1,blue[1]-2],[blue[0]+1,blue[1]],[blue[0]-1,blue[1]]];}
  else if(sc.bluePos===3 || (sc.bluePos===2 && sc.redPattern==='left')){safe=[[blue[0],blue[1]-1],[blue[0],blue[1]+1],[blue[0]-2,blue[1]+1]];}
  else{safe=[[blue[0]+2,blue[1]],[blue[0],blue[1]+2],[blue[0]+2,blue[1]+2]];}
- // 番号を必ず右上→右下→左下の順に統一
-safe.sort((a,b)=>a[1]-b[1] || b[0]-a[0]);
+ // 固定配置：①＝右上、②＝右下（中央寄り）、③＝左下。
+ // 先に上側の候補を①にし、残る下側2候補は右→左の順で②・③にする。
+ safe.sort((a,b)=>a[1]!==b[1]?a[1]-b[1]:b[0]-a[0]);
  let reds;
  if(sc.bluePos===2 && sc.redPattern==='upper') reds=[[2,1],[0,3]];
  else if(sc.bluePos===2 && sc.redPattern==='left') reds=[[1,2],[3,0]];
@@ -225,24 +221,32 @@ function renderArena(sc){
  safe.forEach((p,i)=>{
    if(!inBoard(p)) return;
    const x=cx(p[0]),y=cy(p[1]),num=i+1;
-   svg+=`<circle cx="${x}" cy="${y}" r="27" fill="#101827" fill-opacity=".98" stroke="#ffffff" stroke-width="4"/>`;
-   svg+=`<text x="${x}" y="${y+11}" text-anchor="middle" font-size="34" font-family="Arial, sans-serif" font-weight="900" fill="#ffffff">${num}</text>`;
+   svg+=`<g class="answer-target" data-choice="${num}" role="button" tabindex="0" aria-label="安置候補 ${num} を選択"><circle cx="${x}" cy="${y}" r="34" fill="#101827" fill-opacity=".98" stroke="#ffffff" stroke-width="4"/><text x="${x}" y="${y+11}" text-anchor="middle" font-size="34" font-family="Arial, sans-serif" font-weight="900" fill="#ffffff">${num}</text></g>`;
  });
  svg+=`<text x="${size/2}" y="${size-4}" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" stroke="#171323" stroke-width="2" paint-order="stroke">赤＝炎の十字範囲 ／ 青＝氷の十字範囲 ／ 丸数字＝安置</text></svg>`;
  $('arena').innerHTML=svg;
+ document.querySelectorAll('.answer-target').forEach(target=>{
+   target.addEventListener('click',()=>answer(target.dataset.choice));
+   target.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();answer(target.dataset.choice)}});
+ });
  const redName=sc.redPattern==='upper'?'②・赤が上':sc.redPattern==='left'?'②・赤が左':sc.redPattern==='A'?'赤配置A':'赤配置B';
  $('gemPatternLabel').textContent=`青位置${sc.bluePos} ／ ${redName}`;
 }
 function stopTimer(){if(timer){clearInterval(timer);timer=null}}
 function updateStats(){$('correct').textContent=correct;$('total').textContent=total;$('rate').textContent='正解率 '+(total?Math.round(correct/total*100):'--')+'%'}
 function begin(){
- stopTimer();answered=false;$('feedback').className='hidden';$('feedback').textContent='';$('next').disabled=true;document.querySelectorAll('.choice').forEach(b=>{b.disabled=false;b.style.borderColor='#53617e'});
+ stopTimer();answered=false;$('feedback').className='hidden';$('feedback').textContent='';$('next').disabled=true;
  const s=settings();limit=s.limit;if(!current||!shared)current=scenarioNew();shared=false;current.expected=expectedFor(current,s);question++;$('questionNo').textContent='問題 '+question;$('pattern').textContent='焼尽'+current.mode+'人パターン';renderParty(current,s.role);renderArena(current);
  $('time').textContent=limit?limit.toFixed(1)+'秒':'∞';$('bar').style.width='100%';$('bar').style.background='var(--good)';
  if(limit){startAt=performance.now();timer=setInterval(()=>{let rem=Math.max(0,limit-(performance.now()-startAt)/1000);$('time').textContent=rem.toFixed(1)+'秒';$('bar').style.width=(rem/limit*100)+'%';if(rem<=0){stopTimer();answer(null,true)}},40)}else $('time').textContent='制限なし';
 }
 function answer(choice,timeout=false){if(answered)return;answered=true;stopTimer();total++;let s=settings(),exp=current.expected,ok=!timeout&&Number(choice)===exp;if(ok)correct++;
- document.querySelectorAll('.choice').forEach(b=>{b.disabled=true;if(Number(b.dataset.choice)===exp)b.style.borderColor='var(--good)'});
+ document.querySelectorAll('.answer-target').forEach(target=>{
+   const n=Number(target.dataset.choice);
+   target.classList.toggle('correct',n===exp);
+   target.classList.toggle('incorrect',!timeout&&n===Number(choice)&&n!==exp);
+   target.setAttribute('aria-disabled','true');
+ });
  const d=current.debuffs[s.role],g=arenaGeometry(current),slot=g.candidates.find(c=>c.index===exp);
  let why;
  if(!d.burn)why='焼尽なしのため、炎も氷も来ない完全安置へ。';
@@ -254,7 +258,7 @@ function toB64(obj){let bytes=new TextEncoder().encode(JSON.stringify(obj));let 
 function fromB64(str){let bin=atob(str.replace(/-/g,'+').replace(/_/g,'/'));let bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return JSON.parse(new TextDecoder().decode(bytes))}
 async function shareScenario(){if(!current){$('shareStatus').textContent='先に問題を開始してください。';return}let payload={v:4,scenario:{mode:current.mode,debuffs:current.debuffs,redPattern:current.redPattern,bluePos:current.bluePos,id:current.id}},url=new URL(location.href);url.searchParams.set('room',toB64(payload));try{if(navigator.share){await navigator.share({title:'火精の呪い・PT練習',text:'同じデバフ配置の練習問題です。自分のロールを選んで回答してください。',url:url.href});$('shareStatus').textContent='共有メニューを開きました。'}else if(navigator.clipboard){await navigator.clipboard.writeText(url.href);$('shareStatus').textContent='共有リンクをコピーしました。PTメンバーへ送ってください。'}else{$('shareStatus').textContent=url.href}}catch(e){$('shareStatus').textContent='共有をキャンセルしました。'}}
 function loadRoom(){let q=new URLSearchParams(location.search).get('room');if(!q)return false;try{let p=fromB64(q);if(![1,2,3,4].includes(p.v)||![2,3].includes(p.scenario.mode))return false;for(let r of roles){let d=p.scenario.debuffs[r];if(!d||typeof d.burn!=='boolean'||!['spread','stack','none'].includes(d.kind))return false}current=p.scenario;if(!current.bluePos)current.bluePos=1;if(!current.redPattern)current.redPattern='A';shared=true;$('shareStatus').textContent='PT共有問題を読み込みました。同じデバフ配置が表示されています。';return true}catch(e){$('shareStatus').textContent='共有リンクを読み込めませんでした。';return false}}
-document.querySelectorAll('.choice').forEach(b=>b.addEventListener('click',()=>answer(b.dataset.choice)));$('next').addEventListener('click',()=>{current=null;begin()});$('reset').addEventListener('click',()=>{correct=0;total=0;question=0;updateStats();current=null;begin()});$('share').addEventListener('click',shareScenario);
+$('next').addEventListener('click',()=>{current=null;begin()});$('reset').addEventListener('click',()=>{correct=0;total=0;question=0;updateStats();current=null;begin()});$('share').addEventListener('click',shareScenario);
 $('priority').addEventListener('change',()=>{$('custom').classList.toggle('hidden',$('priority').value!=='自由');settings()});['role','limit','p1','p2','p3','p4'].forEach(id=>$(id).addEventListener('change',()=>{settings();if(current&&!answered){current.expected=expectedFor(current,settings());renderParty(current,$('role').value)}}));
 buildCustom();loadSettings();$('custom').classList.toggle('hidden',$('priority').value!=='自由');updateStats();loadRoom();begin();
 </script>

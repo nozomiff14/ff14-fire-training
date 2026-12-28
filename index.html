@@ -35,12 +35,12 @@ footer{text-align:center;color:#7f899f;font-size:11px;padding:12px}
 </head>
 <body>
 <main>
-<header><div class="brand">🔥 火精の呪い TRAINING</div><span class="pill">7 SEC / 3 CHOICES</span></header>
+<header><div class="brand">🔥 火精の呪い TRAINING</div><span class="pill">30 SEC / 3 CHOICES</span></header>
 <section class="card">
 <h1>火精の呪い・判断練習</h1>
 <div class="sub" id="summary">自分：タンク ／ 優先度：ヒーラー → タンク → 近接 → 遠隔</div>
 <div class="stats" style="margin-top:12px">
- <div class="stat"><small>残り時間</small><strong id="time">7.0秒</strong><div class="timer-track"><div id="bar" class="timer-fill"></div></div></div>
+ <div class="stat"><small>残り時間</small><strong id="time">30.0秒</strong><div class="timer-track"><div id="bar" class="timer-fill"></div></div></div>
  <div class="stat"><small>正解数 / 出題数</small><strong><span id="correct">0</span> / <span id="total">0</span></strong><small id="rate">正解率 --%</small></div>
 </div>
 </section>
@@ -98,7 +98,7 @@ footer{text-align:center;color:#7f899f;font-size:11px;padding:12px}
 <h2>設定</h2>
 <div class="row">
  <div><label for="role">自分のロール</label><select id="role"><option value="タンク">タンク</option><option value="ヒーラー">ヒーラー</option><option value="近接DPS">近接DPS</option><option value="遠隔DPS">遠隔DPS</option></select></div>
- <div><label for="limit">制限時間</label><select id="limit"><option value="7">7秒</option><option value="5">5秒</option><option value="3">3秒</option><option value="0">制限なし</option></select></div>
+ <div><label for="limit">制限時間</label><select id="limit"><option value="30" selected>30秒</option><option value="7">7秒</option><option value="5">5秒</option><option value="3">3秒</option><option value="0">制限なし</option></select></div>
 </div>
 <label for="priority">焼尽2人パターンのロール優先度（①→③）</label>
 <select id="priority">
@@ -121,11 +121,11 @@ footer{text-align:center;color:#7f899f;font-size:11px;padding:12px}
 <script>
 const $=id=>document.getElementById(id), roles=['タンク','ヒーラー','近接DPS','遠隔DPS'];
 const short={'タンク':'T','ヒーラー':'H','近接DPS':'D1','遠隔DPS':'D2'};
-let current=null,answered=false,timer=null,correct=0,total=0,question=0,startAt=0,limit=7,shared=false;
+let current=null,answered=false,timer=null,correct=0,total=0,question=0,startAt=0,limit=30,shared=false;
 function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
 function settings(){let role=$('role').value,limit=Number($('limit').value),order=$('priority').value==='自由'?[$('p1').value,$('p2').value,$('p3').value,$('p4').value]:$('priority').value.split(',');localStorage.setItem('fireTrainingSettings',JSON.stringify({role,limit,order}));$('summary').textContent='自分：'+role+' ／ 焼尽2人の優先度：'+order.map(r=>short[r]).join(' → ');return{role,limit,order}}
 function buildCustom(){for(let i=1;i<=4;i++)$('p'+i).innerHTML=roles.map(r=>`<option value="${r}">${short[r]}・${r}</option>`).join('')}
-function loadSettings(){try{let s=JSON.parse(localStorage.getItem('fireTrainingSettings'));if(s){$('role').value=s.role;$('limit').value=s.limit;let v=s.order.join(','),opts=['ヒーラー,タンク,近接DPS,遠隔DPS','タンク,ヒーラー,近接DPS,遠隔DPS','タンク,近接DPS,ヒーラー,遠隔DPS'];$('priority').value=opts.includes(v)?v:'自由';if($('priority').value==='自由')s.order.forEach((r,i)=>$('p'+(i+1)).value=r)}}catch(e){}}
+function loadSettings(){try{let s=JSON.parse(localStorage.getItem('fireTrainingSettings'));if(s){$('role').value=s.role;$('limit').value=(s.limit===7?30:s.limit);let v=s.order.join(','),opts=['ヒーラー,タンク,近接DPS,遠隔DPS','タンク,ヒーラー,近接DPS,遠隔DPS','タンク,近接DPS,ヒーラー,遠隔DPS'];$('priority').value=opts.includes(v)?v:'自由';if($('priority').value==='自由')s.order.forEach((r,i)=>$('p'+(i+1)).value=r)}}catch(e){}}
 function scenarioNew(){
  let mode=Math.random()<.5?2:3, perm=shuffle(roles), debuffs={};roles.forEach(r=>debuffs[r]={burn:false,kind:'none'});
  if(mode===2){let burned=perm.slice(0,2),others=perm.slice(2);burned.forEach(r=>debuffs[r]={burn:true,kind:'spread'});debuffs[others[0]]={burn:false,kind:'stack'};debuffs[others[1]]={burn:false,kind:'none'};}
@@ -137,17 +137,12 @@ function scenarioNew(){
  else redPattern=Math.random()<.5?'A':'B';
  return{mode,debuffs,bluePos,redPattern,id:Math.random().toString(36).slice(2,9)};
 }
-function expectedFor(sc,s){let d=sc.debuffs[s.role];if(sc.mode===2){if(!d.burn)return 2;let burned=roles.filter(r=>sc.debuffs[r].burn),ordered=s.order.filter(r=>burned.includes(r));return ordered[0]===s.role?1:3;}if(!d.burn)return 2;if(d.kind==='spread')return 1;return 3;}
-function renderParty(sc,role){$('party').innerHTML=roles.map(r=>{let d=sc.debuffs[r],desc=[];if(d.burn)desc.push('<span class="burn">🔥 焼尽</span>');if(d.kind==='spread')desc.push('<span class="spread">◉ 散開</span>');if(d.kind==='stack')desc.push('<span class="stack">👥 頭割り</span>');if(!desc.length)desc.push('<span class="none">無職</span>');return `<div class="member ${r===role?'me':''}"><div class="member-head"><span>${short[r]}・${r}</span>${r===role?'<span class="you">YOU</span>':''}</div><div class="debuff">${desc.join('<br>')}</div></div>`}).join('')}
-
-
-function renderArena(sc){
- // 4x4 floor model. Coordinates are [column,row], from upper-left.
+function arenaGeometry(sc){
  const blueByPos={1:[1,2],2:[2,2],3:[2,1],4:[1,1]};
  const blue=blueByPos[sc.bluePos] || blueByPos[1];
  let safe;
- if(sc.bluePos===1){safe=[[blue[0]+1,blue[1]],[blue[0]-1,blue[1]],[blue[0]+1,blue[1]-2]];}
- else if(sc.bluePos===2 && sc.redPattern==='upper'){safe=[[blue[0]+1,blue[1]],[blue[0]-1,blue[1]],[blue[0]+1,blue[1]-2]];}
+ if(sc.bluePos===1){safe=[[blue[0]+1,blue[1]-2],[blue[0]+1,blue[1]],[blue[0]-1,blue[1]]];}
+ else if(sc.bluePos===2 && sc.redPattern==='upper'){safe=[[blue[0]+1,blue[1]-2],[blue[0]+1,blue[1]],[blue[0]-1,blue[1]]];}
  else if(sc.bluePos===3 || (sc.bluePos===2 && sc.redPattern==='left')){safe=[[blue[0],blue[1]-1],[blue[0],blue[1]+1],[blue[0]-2,blue[1]+1]];}
  else{safe=[[blue[0]+2,blue[1]],[blue[0],blue[1]+2],[blue[0]+2,blue[1]+2]];}
  let reds;
@@ -155,12 +150,43 @@ function renderArena(sc){
  else if(sc.bluePos===2 && sc.redPattern==='left') reds=[[1,2],[3,0]];
  else if(sc.bluePos===4) reds=sc.redPattern==='A'?[[0,0],[2,2]]:[[0,2],[2,0]];
  else reds=sc.redPattern==='A'?[[1,1],[3,3]]:[[1,3],[3,1]];
+ const inBoard=p=>p[0]>=0&&p[0]<4&&p[1]>=0&&p[1]<4;
+ const redHit=p=>reds.some(r=>r[0]===p[0]||r[1]===p[1]);
+ const iceHit=p=>p[0]===blue[0]||p[1]===blue[1];
+ const candidates=safe.map((pos,index)=>({pos,index:index+1,red:redHit(pos),ice:iceHit(pos)}));
+ // A valid pattern has exactly three usable tiles: two ice-only and one with no hit.
+ if(candidates.length!==3||candidates.some(c=>!inBoard(c.pos)||c.red)||
+    candidates.filter(c=>c.ice).length!==2||candidates.filter(c=>!c.ice).length!==1){
+   throw new Error('安置候補の範囲判定に不整合があります。');
+ }
+ return{blue,reds,safe,candidates,iceSlots:candidates.filter(c=>c.ice),noHitSlot:candidates.find(c=>!c.ice)};
+}
+function expectedFor(sc,s){
+ const d=sc.debuffs[s.role],g=arenaGeometry(sc);
+ // 焼尽なしは必ず「炎も氷も来ない」1マスへ。
+ if(!d.burn)return g.noHitSlot.index;
+ if(sc.mode===2){
+   // 焼尽2人は両方散開。ロール優先度順に、氷が当たる2マスへ。
+   const burned=roles.filter(r=>sc.debuffs[r].burn);
+   const ordered=s.order.filter(r=>burned.includes(r));
+   const rank=ordered.indexOf(s.role);
+   return g.iceSlots[rank].index;
+ }
+ // 焼尽3人：散開が氷安置の高優先度、頭割り＋無職がもう一方。
+ return d.kind==='spread'?g.iceSlots[0].index:g.iceSlots[1].index;
+}
+function renderParty(sc,role){$('party').innerHTML=roles.map(r=>{let d=sc.debuffs[r],desc=[];if(d.burn)desc.push('<span class="burn">🔥 焼尽</span>');if(d.kind==='spread')desc.push('<span class="spread">◉ 散開</span>');if(d.kind==='stack')desc.push('<span class="stack">👥 頭割り</span>');if(!desc.length)desc.push('<span class="none">無職</span>');return `<div class="member ${r===role?'me':''}"><div class="member-head"><span>${short[r]}・${r}</span>${r===role?'<span class="you">YOU</span>':''}</div><div class="debuff">${desc.join('<br>')}</div></div>`}).join('')}
+
+
+function renderArena(sc){
+ // 盤面上の実際の攻撃範囲から、3つの安置を分類する。
+ const geometry=arenaGeometry(sc),blue=geometry.blue,reds=geometry.reds,safe=geometry.safe;
  const N=4,cell=78,pad=18,size=pad*2+N*cell;
  const cx=x=>pad+x*cell+cell/2, cy=y=>pad+y*cell+cell/2;
- const key=p=>p[0]+','+p[1], safeSet=new Set(safe.map(key));
- const inBoard=p=>p[0]>=0&&p[0]<N&&p[1]>=0&&p[1]<N;
+ const key=p=>p[0]+','+p[1];
  const redHit=p=>reds.some(r=>r[0]===p[0]||r[1]===p[1]);
  const blueHit=p=>p[0]===blue[0]||p[1]===blue[1];
+ const inBoard=p=>p[0]>=0&&p[0]<N&&p[1]>=0&&p[1]<N;
  let svg=`<svg class="arena-svg" viewBox="0 0 ${size} ${size}" role="img" aria-label="火精の呪い。赤宝石の炎十字範囲、青宝石の氷十字範囲、安置候補1から3">`;
  svg+=`<rect x="${pad-7}" y="${pad-7}" width="${N*cell+14}" height="${N*cell+14}" rx="12" fill="#171323" stroke="#7a4c8c" stroke-width="8"/>`;
  // Base 4x4 carpet tiles.
@@ -215,8 +241,13 @@ function begin(){
 }
 function answer(choice,timeout=false){if(answered)return;answered=true;stopTimer();total++;let s=settings(),exp=current.expected,ok=!timeout&&Number(choice)===exp;if(ok)correct++;
  document.querySelectorAll('.choice').forEach(b=>{b.disabled=true;if(Number(b.dataset.choice)===exp)b.style.borderColor='var(--good)'});
- let d=current.debuffs[s.role],why;if(current.mode===2){if(!d.burn)why='焼尽なし（頭割り／無職）のため②。';else{let b=roles.filter(r=>current.debuffs[r].burn),o=s.order.filter(r=>b.includes(r));why=`焼尽持ち2人のロール優先度は ${o.map(r=>short[r]).join(' → ')}。${exp===1?'あなたが上位なので①。':'あなたが下位なので③。'}`}}else{why=!d.burn?'焼尽なしの散開なので②。':d.kind==='spread'?'焼尽＋散開なので①。':'焼尽＋頭割り／無職なので③。'}
- let f=$('feedback');f.className='feedback '+(ok?'good':'bad');f.innerHTML=`${timeout?'時間切れ！':ok?'正解！':'不正解。'} 正解は <b>${['','①（右上）','②（真ん中）','③（左下）'][exp]}</b>。<br><span class="sub">${why}</span>`;$('next').disabled=false;updateStats()}
+ const d=current.debuffs[s.role],g=arenaGeometry(current),slot=g.candidates.find(c=>c.index===exp);
+ let why;
+ if(!d.burn)why='焼尽なしのため、炎も氷も来ない完全安置へ。';
+ else if(current.mode===2){const burned=roles.filter(r=>current.debuffs[r].burn),o=s.order.filter(r=>burned.includes(r)),rank=o.indexOf(s.role);why=`焼尽2人は両方散開。ロール優先度 ${o.map(r=>short[r]).join(' → ')} に従い、氷が当たる安置の${rank===0?'高':'低'}優先側へ。`;}
+ else why=d.kind==='spread'?'焼尽＋散開は氷が当たる安置の高優先側へ。':'焼尽＋頭割り／無職は氷が当たる安置のもう一方へ。';
+ why+=` 選ぶ場所は${slot.ice?'氷のみ着弾':'炎・氷ともに着弾なし'}。`;
+ let f=$('feedback');f.className='feedback '+(ok?'good':'bad');f.innerHTML=`${timeout?'時間切れ！':ok?'正解！':'不正解。'} 正解は <b>${['','①','②','③'][exp]}</b>。<br><span class="sub">${why}</span>`;$('next').disabled=false;updateStats()}
 function toB64(obj){let bytes=new TextEncoder().encode(JSON.stringify(obj));let bin=Array.from(bytes,x=>String.fromCharCode(x)).join('');return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function fromB64(str){let bin=atob(str.replace(/-/g,'+').replace(/_/g,'/'));let bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return JSON.parse(new TextDecoder().decode(bytes))}
 async function shareScenario(){if(!current){$('shareStatus').textContent='先に問題を開始してください。';return}let payload={v:4,scenario:{mode:current.mode,debuffs:current.debuffs,redPattern:current.redPattern,bluePos:current.bluePos,id:current.id}},url=new URL(location.href);url.searchParams.set('room',toB64(payload));try{if(navigator.share){await navigator.share({title:'火精の呪い・PT練習',text:'同じデバフ配置の練習問題です。自分のロールを選んで回答してください。',url:url.href});$('shareStatus').textContent='共有メニューを開きました。'}else if(navigator.clipboard){await navigator.clipboard.writeText(url.href);$('shareStatus').textContent='共有リンクをコピーしました。PTメンバーへ送ってください。'}else{$('shareStatus').textContent=url.href}}catch(e){$('shareStatus').textContent='共有をキャンセルしました。'}}

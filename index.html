@@ -145,6 +145,8 @@ function arenaGeometry(sc){
  else if(sc.bluePos===2 && sc.redPattern==='upper'){safe=[[blue[0]+1,blue[1]-2],[blue[0]+1,blue[1]],[blue[0]-1,blue[1]]];}
  else if(sc.bluePos===3 || (sc.bluePos===2 && sc.redPattern==='left')){safe=[[blue[0],blue[1]-1],[blue[0],blue[1]+1],[blue[0]-2,blue[1]+1]];}
  else{safe=[[blue[0]+2,blue[1]],[blue[0],blue[1]+2],[blue[0]+2,blue[1]+2]];}
+ // 番号を必ず右上→右下→左下の順に統一
+safe.sort((a,b)=>a[1]-b[1] || b[0]-a[0]);
  let reds;
  if(sc.bluePos===2 && sc.redPattern==='upper') reds=[[2,1],[0,3]];
  else if(sc.bluePos===2 && sc.redPattern==='left') reds=[[1,2],[3,0]];
